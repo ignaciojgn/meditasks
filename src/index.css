@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* Lets Tailwind's dark: classes follow the "dark" class on <html>.
+   ThemeContext adds/removes that class. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Poppins", "Segoe UI", system-ui, sans-serif;
+}
+
+:root {
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; }
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: #f8fafc;
+  color: #0f172a;
+}
+.dark body {
+  background: #020617;
+  color: #f1f5f9;
+}
+button { cursor: pointer; }
+#root { min-height: 100vh; }
