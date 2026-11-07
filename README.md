@@ -2,10 +2,6 @@
 
 Aplicación web hecha con **React 19**, **Vite 8**, **Tailwind CSS 4**, **React Router 7** y **Lucide React**.
 
-Por ahora incluye la estructura base: pantalla de login, barra superior, menú lateral y vistas vacías (Inicio, Tareas, Calendario, Reportes y Configuración).
-
-> El login es de prueba: cualquier correo y contraseña funcionan.
-
 ---
 
 ## 1. Requisitos previos
@@ -37,7 +33,7 @@ git --version
 3. Clona el repositorio:
 
    ```bash
-   git clone https://github.com/TU_USUARIO/meditasks.git
+   git clone https://github.com/ignaciojgn/meditasks.git
    cd meditasks
    ```
 
@@ -116,50 +112,8 @@ Si Git avisa de conflictos al hacer `git pull` o al abrir un Pull Request:
 2. Resuelve cada conflicto, guarda y haz `git add .` y `git commit`.
 3. Ante la duda, avisa al compañero que tocó el mismo archivo.
 
-## 5. Estructura del proyecto
-
-```txt
-src/
-├── main.jsx              Monta React con Router + Theme + Auth
-├── App.jsx               Carga las rutas
-├── routes/
-│   ├── Routes.jsx        URL -> layout -> vista
-│   └── Loadable.jsx      Carga perezosa con spinner
-├── layouts/
-│   ├── AuthLayout.jsx    Marco del login (redirige a / si ya hay sesión)
-│   └── MainLayout.jsx    Barra superior + menú lateral (redirige al login si no hay sesión)
-├── components/
-│   ├── TopBar.jsx        Botón de menú, nombre de página y cuenta
-│   ├── SideMenu.jsx      Menú lateral (enlaces, tema, cerrar sesión)
-│   ├── menuItems.js      Entradas del menú (también define el nombre de la página)
-│   ├── BlankPage.jsx     Cuerpo vacío usado por cada vista
-│   ├── ThemeToggle.jsx   Cambio claro/oscuro
-│   └── Spinner.jsx
-├── context/
-│   ├── AuthContext.jsx   Autenticación de prueba: { user, signIn, signOut }
-│   └── ThemeContext.jsx  Tema claro/oscuro
-└── views/
-    ├── authentication/   Login y sus componentes
-    ├── home/             /
-    ├── tasks/            /tasks
-    ├── calendar/         /calendar
-    ├── reports/          /reports
-    └── settings/         /settings
-```
-
-## 6. Cómo agregar una vista nueva
+## 5. Cómo agregar una vista nueva
 
 1. Crea `src/views/pacientes/Pacientes.jsx` que exporte un componente.
 2. En `src/routes/Routes.jsx`, agrega el `import` con `lazy` y una ruta hija de `/`.
 3. Agrega una línea en `src/components/menuItems.js`. El menú lateral y el nombre de la página en la barra superior leen esa lista.
-
-## 7. Conectar un login real
-
-Reemplaza el contenido de `signIn` y `signOut` en `src/context/AuthContext.jsx`, manteniendo la forma `{ user, signIn, signOut }`. `MainLayout` ya bloquea el acceso a quien no haya iniciado sesión.
-
-## 8. Problemas comunes
-
-- **`npm install` falla o hay errores raros:** borra la carpeta `node_modules` y vuelve a ejecutar `npm install`.
-- **El puerto 5173 está ocupado:** Vite usará otro puerto automáticamente; mira la dirección que muestra la terminal.
-- **Git pide usuario y contraseña al hacer push:** GitHub ya no acepta la contraseña de la cuenta. Usa un [Personal Access Token](https://github.com/settings/tokens) o instala [GitHub Desktop](https://desktop.github.com/).
-- **Cambios que no se ven en el navegador:** revisa que `npm run dev` siga corriendo y recarga con `Ctrl + Shift + R`.
