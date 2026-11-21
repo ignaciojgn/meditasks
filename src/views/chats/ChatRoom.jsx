@@ -22,12 +22,11 @@ export default function ChatRoom() {
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [convo.length]);
   if (!other) return <Navigate to="/chats" replace />;
 
-  const submit = (e) => {
-    e.preventDefault();
-    if (!text.trim()) return;
-    sendMessage(id, text.trim());
-    setText("");
-  };
+const submit = async (e) => {
+  e.preventDefault();
+  if (!text.trim()) return;
+  try { await sendMessage(id, text.trim()); setText(""); } catch { /* el texto se conserva para reintentar */ }
+};
 
   return (
     <Card className="flex h-[calc(100vh-9rem)] min-h-96 flex-col !p-0">

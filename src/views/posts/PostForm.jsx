@@ -19,13 +19,16 @@ export default function PostForm() {
   if (id && (!existing || existing.status === "completed" || !canManage(existing))) return <Navigate to="/posts" replace />;
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const submit = (e) => {
-    e.preventDefault();
-    const data = { title: form.title.trim(), objective: form.objective.trim(), durationMinutes: Number(form.durationMinutes) };
-    if (!data.title) return setError("Escribe un nombre para el post.");
-    if (existing) updatePost(existing.id, data); else createPost(data);
+  const submit = async (e) => {
+  e.preventDefault();
+  const data = { title: form.title.trim(), objective: form.objective.trim(), durationMinutes: Number(form.durationMinutes) };
+  if (!data.title) return setError("Escribe un nombre para el post.");
+  try {
+    if (existing) await updatePost(existing.id, data); else await createPost(data);
+    setError("");
     setDone(true);
-  };
+  } catch (err) { setError(err.message); }
+};
 
   return (
     <>

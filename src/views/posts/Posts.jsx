@@ -48,7 +48,7 @@ export default function Posts() {
   const visible = active.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const nav = "text-xs font-semibold text-brand hover:underline";
 
-  const take = (id) => { try { takePost(id); setError(""); } catch (err) { setError(err.message); } };
+  const take = async (id) => { try { await takePost(id); setError(""); } catch (err) { setError(err.message); } };
 
   return (
     <>
@@ -104,7 +104,7 @@ export default function Posts() {
 </nav>
 
       <Modal open={!!toDelete} onClose={() => setToDelete(null)} title="¿Eliminar post?"
-        actions={<><button className={btnSoft} onClick={() => setToDelete(null)}>Cancelar</button><button className={btnDanger} onClick={() => { deletePost(toDelete.id); setToDelete(null); }}>Eliminar</button></>}>
+        actions={<><button className={btnSoft} onClick={() => setToDelete(null)}>Cancelar</button><button className={btnDanger} onClick={async () => { try { await deletePost(toDelete.id); setError(""); } catch (err) { setError(err.message); } setToDelete(null); }}>Eliminar</button></>}>
         Se eliminará «{toDelete?.title}». Esta acción no se puede deshacer.
       </Modal>
     </>
