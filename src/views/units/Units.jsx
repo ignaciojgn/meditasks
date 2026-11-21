@@ -56,7 +56,7 @@ const choose = async (id) => { await selectUnit(id); navigate("/posts"); };
           <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex-1">
               <Field label="Código de la unidad">
-                <input className={inputCls} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="HSCL-1976" maxLength={9} required />
+                <input className={inputCls} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="ABCD-1234" maxLength={9} required />
               </Field>
             </div>
             <button className={`${btnPrimary} sm:w-40`}>Unirme</button>
