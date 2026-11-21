@@ -1,16 +1,15 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 
-// Frame for the login page. Already signed in? Go straight to the app.
-function AuthLayout() {
+export default function AuthLayout() {
   const { user } = useAuth();
-  if (user) return <Navigate to="/" replace />;
-
+  if (user) return <Navigate to="/units" replace />;
   return (
-    <main className="grid min-h-screen place-items-center bg-slate-50 px-4 text-slate-950 dark:bg-slate-950 dark:text-white">
-      <Outlet />
+    <main className="auth-bg grid min-h-screen place-items-center px-4 py-10">
+      <div className="w-full max-w-sm">
+        <div className="rounded-3xl bg-card p-7 shadow-2xl sm:p-8"><Outlet /></div>
+        <p className="mt-4 text-center text-xs text-white/80">Meditasks · Coordinación y comunicación hospitalaria</p>
+      </div>
     </main>
   );
 }
-
-export default AuthLayout;

@@ -1,39 +1,53 @@
-import { lazy } from "react";
+/* eslint-disable react-refresh/only-export-components */
+import { lazy, Suspense } from "react";
 import { Navigate } from "react-router-dom";
-import Loadable from "./Loadable.jsx";
+import MainLayout from "../layouts/MainLayout.jsx";
+import AuthLayout from "../layouts/AuthLayout.jsx";
 
-const MainLayout = Loadable(lazy(() => import("../layouts/MainLayout.jsx")));
-const AuthLayout = Loadable(lazy(() => import("../layouts/AuthLayout.jsx")));
+const Welcome = lazy(() => import("../views/auth/Welcome.jsx"));
+const Login = lazy(() => import("../views/auth/Login.jsx"));
+const Register = lazy(() => import("../views/auth/Register.jsx"));
+const Units = lazy(() => import("../views/units/Units.jsx"));
+const Posts = lazy(() => import("../views/posts/Posts.jsx"));
+const Chats = lazy(() => import("../views/chats/Chats.jsx"));
+const ChatRoom = lazy(() => import("../views/chats/ChatRoom.jsx"));
+const Profile = lazy(() => import("../views/profile/Profile.jsx"));
+const Preferences = lazy(() => import("../views/preferences/Preferences.jsx"));
+const PostForm = lazy(() => import("../views/posts/PostForm.jsx"));
+const PostDetail = lazy(() => import("../views/posts/PostDetail.jsx"));
+const PostHistory = lazy(() => import("../views/posts/PostHistory.jsx"));
+const Comments = lazy(() => import("../views/comments/Comments.jsx"));
 
-const Login    = Loadable(lazy(() => import("../views/authentication/Login.jsx")));
-const Home     = Loadable(lazy(() => import("../views/home/Home.jsx")));
-const Tasks    = Loadable(lazy(() => import("../views/tasks/Tasks.jsx")));
-const Calendar = Loadable(lazy(() => import("../views/calendar/Calendar.jsx")));
-const Reports  = Loadable(lazy(() => import("../views/reports/Reports.jsx")));
-const Settings = Loadable(lazy(() => import("../views/settings/Settings.jsx")));
+const w = (el) => <Suspense fallback={<p className="p-8 text-center text-sm text-muted">Cargando…</p>}>{el}</Suspense>;
 
-// URL -> layout -> view. Views render where their layout places <Outlet />.
 const routes = [
-  {
-    path: "/",
-    element: <MainLayout />,
-    children: [
-      { index: true,      element: <Home /> },
-      { path: "tasks",    element: <Tasks /> },
-      { path: "calendar", element: <Calendar /> },
-      { path: "reports",  element: <Reports /> },
-      { path: "settings", element: <Settings /> },
-    ],
-  },
   {
     path: "/auth",
     element: <AuthLayout />,
     children: [
-      { index: true,   element: <Navigate to="/auth/login" replace /> },
-      { path: "login", element: <Login /> },
+      { index: true, element: w(<Welcome />) },
+      { path: "login", element: w(<Login />) },
+      { path: "register", element: w(<Register />) },
     ],
   },
-  // Unknown URLs go to the app (which sends signed-out users to login).
+  {
+    path: "/",
+    element: <MainLayout />,
+    children: [
+      { index: true, element: <Navigate to="/units" replace /> },
+      { path: "units", element: w(<Units />) },
+      { path: "posts", element: w(<Posts />) },
+      { path: "comments", element: w(<Comments />) },
+      { path: "chats", element: w(<Chats />) },
+      { path: "chats/:id", element: w(<ChatRoom />) },
+      { path: "profile", element: w(<Profile />) },
+      { path: "preferences", element: w(<Preferences />) },
+      { path: "posts/new", element: w(<PostForm />) },
+      { path: "posts/history", element: w(<PostHistory />) },
+      { path: "posts/:id", element: w(<PostDetail />) },
+      { path: "posts/:id/edit", element: w(<PostForm />) },
+    ],
+  },
   { path: "*", element: <Navigate to="/" replace /> },
 ];
 

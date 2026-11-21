@@ -1,31 +1,50 @@
 @import "tailwindcss";
 
-/* Lets Tailwind's dark: classes follow the "dark" class on <html>.
-   ThemeContext adds/removes that class. */
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme {
-  --font-sans: "Poppins", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter", "Poppins", system-ui, sans-serif;
+  --color-brand: #3394cc;
+  --color-brand-dark: #1f7fb8;
+  --color-brand-soft: #e8f3fb;
+  --color-navy: #0c2a4d;
+  --color-cyan: #12bfd6;
+  --color-surface: #f1f5fa;
+  --color-ink: #1b2b41;
+  --color-muted: #6b7f99;
+  --color-card: #ffffff;
 }
 
-:root {
-  font-family: var(--font-sans);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-}
-
+:root { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 * { box-sizing: border-box; }
-html { min-height: 100%; }
-body {
-  min-height: 100vh;
-  margin: 0;
-  background: #f8fafc;
-  color: #0f172a;
-}
-.dark body {
-  background: #020617;
-  color: #f1f5f9;
-}
+body { margin: 0; background: var(--color-surface); color: var(--color-ink); }
 button { cursor: pointer; }
-#root { min-height: 100vh; }
+
+/* Fondo azul con olas de las pantallas de acceso */
+.auth-bg {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600' preserveAspectRatio='none'%3E%3Cpath d='M0 120 C200 40 300 200 520 120 S900 0 1200 90' fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='14'/%3E%3Cpath d='M0 460 C250 380 420 560 680 470 S1000 380 1200 470' fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='14'/%3E%3C/svg%3E") center/cover no-repeat,
+    linear-gradient(135deg, #062a5a 0%, #0a5ba0 55%, #031a3d 100%);
+}
+
+/* ---------- Modo oscuro ---------- */
+.dark {
+  color-scheme: dark;
+  --color-card: #14243a;
+  --color-surface: #0b1626;
+  --color-ink: #e4ecf5;
+  --color-navy: #e8f0f9;
+  --color-muted: #93a6bf;
+  --color-brand-soft: #12324d;
+  --color-slate-50: #101e31;
+  --color-slate-100: #1a2c44;
+  --color-slate-200: #263a55;
+  --color-slate-300: #33475f;
+  --color-sky-100: #12324d;
+  --color-emerald-100: #0f3a2c;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #6ee7b7;
+  --color-amber-100: #3d2e0a;
+  --color-amber-800: #fcd34d;
+  --color-red-50: #3a1518;
+  --color-red-100: #4a1a1d;
+  --color-red-700: #fca5a5;
+}

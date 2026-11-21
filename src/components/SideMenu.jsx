@@ -1,86 +1,72 @@
-import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { LogOut, X } from "lucide-react";
-import { useAuth } from "../context/AuthContext.jsx";
-import ThemeToggle from "./ThemeToggle.jsx";
+import { LogOut, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import Avatar from "./Avatar.jsx";
 import { menuItems } from "./menuItems.js";
+import { useAuth } from "../context/AuthContext.jsx";
+import { useData } from "../context/DataContext.jsx";
+import usePersistentState from "../lib/usePersistentState.js";
 
-// Slides in from the left. It is always rendered; "open" only moves it
-// on or off screen, which is what makes the slide animation possible.
-function SideMenu({ open, onClose }) {
-  const { signOut } = useAuth();
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event) => event.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+// Escritorio: columna que se pliega a iconos (el estado se recuerda).
+// Móvil: cajón que se desliza; allí siempre se muestra completo.
+export default function SideMenu({ open, onClose }) {
+  const { user, signOut } = useAuth();
+  const { unitId } = useData();
+  const [collapsed, setCollapsed] = usePersistentState("mt-sidebar-collapsed", false);
+  const hideText = collapsed ? "lg:hidden" : ""; // oculta textos solo en escritorio plegado
 
   return (
-    <div className={`fixed inset-0 z-40 ${open ? "" : "pointer-events-none"}`} inert={!open}>
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label="Close menu"
-        onClick={onClose}
-        className={`absolute inset-0 bg-slate-950/50 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
-      />
-
+    <>
+      <div onClick={onClose} className={`fixed inset-0 z-40 bg-black/50 transition-opacity lg:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} />
       <aside
-        className={`absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col bg-white p-5 shadow-2xl transition-transform duration-300 dark:bg-slate-900 ${open ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-brand px-5 pb-5 pt-4 text-white transition-[transform,width] duration-200 lg:sticky lg:top-0 lg:h-screen lg:self-start lg:translate-x-0 ${collapsed ? "lg:w-[4.5rem] lg:px-3" : "lg:w-64"} ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="grid size-9 place-items-center rounded-md bg-teal-600 text-sm font-black text-white">M</div>
-            <span className="text-base font-bold text-slate-950 dark:text-white">Meditasks</span>
+        <button onClick={onClose} aria-label="Cerrar menú" className="self-start rounded p-1 lg:hidden"><X className="size-5" /></button>
+        <button
+          onClick={() => setCollapsed((c) => !c)}
+          aria-label={collapsed ? "Desplegar menú" : "Plegar menú"}
+          title={collapsed ? "Desplegar menú" : "Plegar menú"}
+          className={`hidden rounded p-1 hover:bg-white/10 lg:block ${collapsed ? "lg:self-center" : "lg:self-start"}`}
+        >
+          {collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}
+        </button>
+
+        <div className="mt-4 flex flex-col items-center border-b border-white/40 pb-5 text-center">
+          <Avatar user={user} size={collapsed ? "size-20 lg:size-10" : "size-20"} />
+          <div className={hideText}>
+            <p className="mt-3 text-lg font-bold">{user.name}</p>
+            <p className="text-xs text-white/80">{user.email}</p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md border border-slate-300 p-2 text-slate-800 dark:border-white/15 dark:text-white"
-            aria-label="Close menu"
-          >
-            <X className="size-4" />
-          </button>
         </div>
 
-        <nav className="mt-4 flex flex-1 flex-col gap-1">
-          {menuItems.map(({ name, href, icon: Icon }) => (
-            <NavLink
-              key={href}
-              to={href}
-              end
-              onClick={onClose}
-              className={({ isActive }) =>
-                [
-                  "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition",
-                  isActive
-                    ? "bg-teal-600 text-white"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white",
-                ].join(" ")
-              }
-            >
-              <Icon className="size-4 shrink-0" />
-              {name}
-            </NavLink>
-          ))}
+       <nav className="mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
+          {menuItems.map(({ name, href, icon: Icon, needsUnit }) => {
+            const disabled = needsUnit && !unitId;
+            return (
+              <NavLink
+                key={href}
+                to={disabled ? "/units" : href}
+                onClick={onClose}
+                title={disabled ? "Selecciona una unidad primero" : collapsed ? name : undefined}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold transition ${collapsed ? "lg:justify-center lg:px-0" : ""} ${isActive && !disabled ? "bg-white/20" : "hover:bg-white/10"} ${disabled ? "opacity-50" : ""}`
+                }
+              >
+                <Icon className="size-4 shrink-0" />
+                <span className={hideText}>{name}</span>
+              </NavLink>
+            );
+          })}
         </nav>
 
-        <div className="space-y-3 border-t border-slate-200 pt-4 dark:border-white/10">
-          <ThemeToggle />
-          <button
-            type="button"
-            onClick={signOut}
-            className="flex w-full items-center justify-center gap-2 rounded-md bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-700 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
-          >
-            <LogOut className="size-4" />
-            Cerrar sesión
-          </button>
-        </div>
+        <button
+          onClick={signOut}
+          title="Cerrar sesión"
+          className="mt-4 flex items-center justify-center gap-2 rounded-md bg-white px-4 py-2.5 text-sm font-bold text-[#0c2a4d] transition hover:bg-sky-50"
+        >
+          <LogOut className="size-4" />
+          <span className={hideText}>Cerrar sesión</span>
+        </button>
       </aside>
-    </div>
+    </>
   );
 }
-
-export default SideMenu;

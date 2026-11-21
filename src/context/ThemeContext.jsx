@@ -1,47 +1,32 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState } from "react";
 
-const THEME_STORAGE_KEY = "theme";
-
-export const THEMES = [
-  { id: "light", label: "Light", dark: false },
-  { id: "dark",  label: "Dark",  dark: true },
-];
-
+const KEY = "mt-theme";
 const ThemeContext = createContext(null);
 
-// Saved choice first, then the operating system preference.
-function getInitialTheme() {
-  const saved = localStorage.getItem(THEME_STORAGE_KEY);
-  if (THEMES.some((t) => t.id === saved)) return saved;
+// Primero lo que el usuario eligió; si no, la preferencia del sistema.
+function initialTheme() {
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch { /* ignorar */ }
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-// Tailwind's dark: classes react to the "dark" class on <html>.
-function applyTheme(themeId) {
-  const meta = THEMES.find((t) => t.id === themeId) || THEMES[0];
-  const root = document.documentElement;
-  root.setAttribute("data-theme", meta.id);
-  root.classList.toggle("dark", meta.dark);
-  root.style.colorScheme = meta.dark ? "dark" : "light";
-  localStorage.setItem(THEME_STORAGE_KEY, meta.id);
-}
-
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(getInitialTheme);
+  const [theme, setTheme] = useState(initialTheme);
 
   useEffect(() => {
-    applyTheme(theme);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    try { localStorage.setItem(KEY, theme); } catch { /* ignorar */ }
   }, [theme]);
 
-  return (
-    <ThemeContext.Provider value={{ theme, setTheme, themes: THEMES }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  const toggle = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
+  return <ThemeContext.Provider value={{ theme, toggle }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {
   const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error("useTheme must be used inside ThemeProvider");
+  if (!ctx) throw new Error("useTheme debe usarse dentro de ThemeProvider");
   return ctx;
 }
