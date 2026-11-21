@@ -1,14 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase.js";
+import { fileToJpegBlob } from "../lib/image.js";
 
 const AuthContext = createContext(null);
-const photoKey = (id) => `mt-photo:${id}`; // TEMPORAL: la foto vive en este navegador hasta configurar Storage
-const localPhoto = (id) => { try { return localStorage.getItem(photoKey(id)); } catch { return null; } };
 
 const MESSAGES = {
   invalid_credentials: "Correo o contraseña incorrectos.",
   email_not_confirmed: "Debes confirmar tu correo antes de entrar. Revisa tu bandeja de entrada (y el spam).",
   weak_password: "La contraseña es demasiado débil. Usa al menos 8 caracteres.",
+  same_password: "La nueva contraseña debe ser distinta de la anterior.",
   over_email_send_rate_limit: "Se enviaron demasiados correos. Espera unos minutos e inténtalo de nuevo.",
   over_request_rate_limit: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
   email_address_invalid: "Ese correo no es válido.",
@@ -36,7 +36,7 @@ export function AuthProvider({ children }) {
     if (!uid) return;
     let cancelled = false;
     supabase.from("profiles").select("*").eq("id", uid).maybeSingle()
-      .then(({ data }) => { if (!cancelled) setProfile({ ...(data ?? { id: uid }), photo: localPhoto(uid) }); });
+      .then(({ data }) => { if (!cancelled) setProfile(data ?? { id: uid }); });
     return () => { cancelled = true; };
   }, [uid]);
 
@@ -53,10 +53,9 @@ export function AuthProvider({ children }) {
       name: profile.name ?? fallback,
       cargo: profile.cargo ?? "Funcionario",
       phone: profile.phone ?? "",
-      photo: profile.photo ?? null,
+      photoPath: profile.photo_path ?? null,
     };
   }, [session, profile, loading]);
-
 
   const signIn = async ({ email, password }) => {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -73,7 +72,12 @@ export function AuthProvider({ children }) {
       password,
       options: { data: { username: uname }, emailRedirectTo: `${window.location.origin}/auth/login` },
     });
-    if (error) throw friendly(error);
+    if (error) {
+      if (/database error saving new user/i.test(error.message)) {
+        throw new Error("No se pudo crear la cuenta. Es posible que el nombre de usuario ya exista o no sea válido.");
+      }
+      throw friendly(error);
+    }
     // Si el correo ya existía, Supabase no avisa a propósito (evita revelar quién tiene cuenta).
   };
 
@@ -86,27 +90,59 @@ export function AuthProvider({ children }) {
     if (error) throw friendly(error);
   };
 
+  const requestPasswordReset = async (email) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/auth/reset`,
+    });
+    if (error) throw friendly(error);
+  };
+
+  const updatePassword = async (password) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw friendly(error);
+  };
+
   const signOut = () => supabase.auth.signOut();
 
-  // Autoedición: nombre y teléfono van a la base de datos. El cargo NO se puede cambiar desde aquí.
-  const updateProfile = async ({ name, phone, photo }) => {
+  // Autoedición: solo nombre y teléfono. El cargo NO se puede cambiar desde aquí.
+  const updateProfile = async ({ name, phone }) => {
     const patch = {};
     if (name !== undefined) patch.name = name;
     if (phone !== undefined) patch.phone = phone || null;
-    if (Object.keys(patch).length) {
-      const { error } = await supabase.from("profiles").update(patch).eq("id", uid);
-      if (error) throw new Error("No se pudo guardar el perfil. Inténtalo de nuevo.");
-      setProfile((p) => ({ ...p, ...patch }));
-    }
-    if (photo !== undefined) {
-      try { photo ? localStorage.setItem(photoKey(uid), photo) : localStorage.removeItem(photoKey(uid)); } catch { /* cuota llena */ }
-      setProfile((p) => ({ ...p, photo: photo ?? null }));
-    }
+    if (!Object.keys(patch).length) return;
+    const { error } = await supabase.from("profiles").update(patch).eq("id", uid);
+    if (error) throw new Error("No se pudo guardar el perfil. Inténtalo de nuevo.");
+    setProfile((p) => ({ ...p, ...patch }));
   };
 
+  // La foto va al bucket privado `avatars` (ruta <mi id>/<archivo>) y su ruta se guarda en el perfil.
+  const setProfilePhoto = async (file) => {
+    let blob;
+    try { blob = await fileToJpegBlob(file, 512); } catch { throw new Error("No se pudo leer la imagen."); }
+    const path = `${uid}/${Date.now()}.jpg`;
+    const { error: upError } = await supabase.storage.from("avatars").upload(path, blob, { contentType: "image/jpeg" });
+    if (upError) throw new Error("No se pudo subir la foto. Inténtalo de nuevo.");
+    const old = profile?.photo_path;
+    const { error } = await supabase.from("profiles").update({ photo_path: path }).eq("id", uid);
+    if (error) {
+      await supabase.storage.from("avatars").remove([path]);
+      throw new Error("No se pudo guardar la foto. Inténtalo de nuevo.");
+    }
+    setProfile((p) => ({ ...p, photo_path: path }));
+    if (old) supabase.storage.from("avatars").remove([old]); // limpieza de la foto anterior
+  };
+
+  const removeProfilePhoto = async () => {
+    const old = profile?.photo_path;
+    if (!old) return;
+    const { error } = await supabase.from("profiles").update({ photo_path: null }).eq("id", uid);
+    if (error) throw new Error("No se pudo quitar la foto. Inténtalo de nuevo.");
+    setProfile((p) => ({ ...p, photo_path: null }));
+    supabase.storage.from("avatars").remove([old]);
+  };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, register, resendConfirmation, signOut, updateProfile }}>
+    <AuthContext.Provider value={{ user, loading, signIn, register, resendConfirmation, requestPasswordReset, updatePassword, signOut, updateProfile, setProfilePhoto, removeProfilePhoto }}>
       {children}
     </AuthContext.Provider>
   );

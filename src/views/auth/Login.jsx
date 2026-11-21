@@ -35,6 +35,7 @@ export default function Login() {
       <form onSubmit={submit} className="mt-5 space-y-4">
         <Field label="Correo electrónico"><input type="email" className={inputCls} value={form.email} onChange={set("email")} autoComplete="email" required /></Field>
         <Field label="Contraseña"><input type="password" className={inputCls} value={form.password} onChange={set("password")} autoComplete="current-password" required /></Field>
+        <Link to="/auth/forgot" className="block text-right text-xs font-semibold text-brand hover:underline">¿Olvidaste tu contraseña?</Link>
         <ErrorText>{error}</ErrorText>
         {info && <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{info}</p>}
         {unconfirmed && <button type="button" onClick={resend} className="text-sm font-semibold text-brand hover:underline">Reenviar correo de confirmación</button>}

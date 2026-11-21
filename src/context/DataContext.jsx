@@ -22,7 +22,7 @@ async function mutate(query, noRowsMessage) {
   if (noRowsMessage && (!data || data.length === 0)) throw new Error(noRowsMessage);
 }
 
-const mapProfile = (r) => ({ id: r.id, username: r.username, name: r.name, cargo: r.cargo, phone: r.phone ?? "", photo: null });
+const mapProfile = (r) => ({ id: r.id, username: r.username, name: r.name, cargo: r.cargo, phone: r.phone ?? "", photoPath: r.photo_path });
 const mapPost = (r) => ({
   id: r.id, unitId: r.unit_id, authorId: r.author_id, title: r.title, objective: r.objective, status: r.status,
   assigneeId: r.assignee_id, durationMinutes: r.duration_minutes, createdAt: r.created_at, dueAt: r.due_at,
@@ -65,7 +65,7 @@ function DataStore({ user, children }) {
     const [u, m, p, pr] = await Promise.all([
       supabase.from("units").select("id,name").order("id"),
       supabase.from("memberships").select("user_id,unit_id,role"),
-      supabase.from("profiles").select("id,username,name,cargo,phone"),
+      supabase.from("profiles").select("id,username,name,cargo,phone,photo_path"),
       supabase.from("user_preferences").select("notifications_enabled,digest_frequency").maybeSingle(),
     ]);
     if (u.error || m.error || p.error || pr.error) throw new Error("No se pudieron cargar los datos.");
@@ -116,7 +116,7 @@ function DataStore({ user, children }) {
   const prefs = { enabled: prefsRow?.notifications_enabled ?? true, frequency: prefsRow?.digest_frequency ?? "Diario" };
 
   // El nombre, teléfono y foto propios vienen de AuthContext (se editan ahí); el cargo, de la base de datos.
-  const withMe = useCallback((p) => (p.id === uid ? { ...p, name: user.name, phone: user.phone, photo: user.photo } : p), [uid, user]);
+  const withMe = useCallback((p) => (p.id === uid ? { ...p, name: user.name, phone: user.phone, photoPath: user.photoPath } : p), [uid, user]);
   const userName = useCallback((id) => (profiles[id] ? withMe(profiles[id]) : undefined), [profiles, withMe]);
   const unitMembers = useMemo(
     () => memberships.filter((m) => m.unitId === unitId).map((m) => (profiles[m.userId] ? { ...withMe(profiles[m.userId]), role: m.role } : null)).filter(Boolean),
