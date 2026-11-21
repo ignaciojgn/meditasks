@@ -15,11 +15,11 @@ export default function Units() {
     .map((m) => ({ unit: units.find((u) => u.id === m.unitId), role: m.role }))
     .filter((x) => x.unit);
 
-  const submit = (e) => {
-    e.preventDefault();
-    try { setJoined(joinUnit(code)); setCode(""); setError(""); } catch (err) { setError(err.message); }
-  };
-  const choose = (id) => { selectUnit(id); navigate("/posts"); };
+  const submit = async (e) => {
+  e.preventDefault();
+  try { setJoined(await joinUnit(code)); setCode(""); setError(""); } catch (err) { setError(err.message); }
+};
+const choose = async (id) => { await selectUnit(id); navigate("/posts"); };
 
   return (
     <>

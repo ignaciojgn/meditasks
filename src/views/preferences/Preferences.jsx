@@ -1,17 +1,23 @@
 import { useState } from "react";
-import { Card, Field, Modal, PageHeader, btnPrimary, inputCls } from "../../components/ui.jsx";
+import { Card, ErrorText, Field, Modal, PageHeader, btnPrimary, inputCls } from "../../components/ui.jsx";
 import { useData } from "../../context/DataContext.jsx";
 
 export default function Preferences() {
   const { prefs, savePrefs } = useData();
   const [form, setForm] = useState({ enabled: prefs.enabled, frequency: prefs.frequency });
+  const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    try { await savePrefs(form); setError(""); setSaved(true); } catch (err) { setError(err.message); }
+  };
 
   return (
     <>
       <PageHeader title="Preferencias" subtitle="Configura tus notificaciones." />
       <Card className="max-w-xl">
-        <form onSubmit={(e) => { e.preventDefault(); savePrefs(form); setSaved(true); }} className="space-y-5">
+        <form onSubmit={submit} className="space-y-5">
           <label className="flex items-center justify-between gap-4">
             <span>
               <span className="block text-sm font-bold text-navy">Notificaciones de posts y mensajes</span>
@@ -26,6 +32,7 @@ export default function Preferences() {
               <option>Nunca</option>
             </select>
           </Field>
+          <ErrorText>{error}</ErrorText>
           <button className={btnPrimary}>Guardar preferencias</button>
         </form>
       </Card>

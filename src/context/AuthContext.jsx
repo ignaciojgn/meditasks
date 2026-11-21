@@ -1,47 +1,112 @@
-import { createContext, useContext } from "react";
-import usePersistentState from "../lib/usePersistentState.js";
-import { seedUsers } from "../data/seed.js";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { supabase } from "../lib/supabase.js";
 
-// AUTH DE DEMO (sin backend). Al conectar la API real se mantiene esta forma:
-// { user, users, signIn, register, signOut, updateProfile }
 const AuthContext = createContext(null);
+const photoKey = (id) => `mt-photo:${id}`; // TEMPORAL: la foto vive en este navegador hasta configurar Storage
+const localPhoto = (id) => { try { return localStorage.getItem(photoKey(id)); } catch { return null; } };
+
+const MESSAGES = {
+  invalid_credentials: "Correo o contraseña incorrectos.",
+  email_not_confirmed: "Debes confirmar tu correo antes de entrar. Revisa tu bandeja de entrada (y el spam).",
+  weak_password: "La contraseña es demasiado débil. Usa al menos 8 caracteres.",
+  over_email_send_rate_limit: "Se enviaron demasiados correos. Espera unos minutos e inténtalo de nuevo.",
+  over_request_rate_limit: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+  email_address_invalid: "Ese correo no es válido.",
+  email_address_not_authorized: "El servicio de correo aún no está configurado para enviar a esta dirección.",
+  signup_disabled: "El registro está deshabilitado.",
+};
+function friendly(error) {
+  const e = new Error(MESSAGES[error.code] ?? "No se pudo completar la acción. Inténtalo de nuevo.");
+  e.code = error.code;
+  return e;
+}
 
 export function AuthProvider({ children }) {
-  const [users, setUsers] = usePersistentState("mt-users", seedUsers);
-  const [userId, setUserId] = usePersistentState("mt-session", null);
-  const user = users.find((u) => u.id === userId) ?? null;
+  const [session, setSession] = useState(undefined); // undefined = todavía no sabemos si hay sesión
+  const [profile, setProfile] = useState(null);
+  const uid = session?.user?.id ?? null;
 
-  const signIn = async ({ username, password }) => {
-    const found = users.find(
-      (u) => u.username.toLowerCase() === username.trim().toLowerCase() && u.password === password,
-    );
-    if (!found) throw new Error("Usuario o contraseña incorrectos.");
-    setUserId(found.id);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!uid) return;
+    let cancelled = false;
+    supabase.from("profiles").select("*").eq("id", uid).maybeSingle()
+      .then(({ data }) => { if (!cancelled) setProfile({ ...(data ?? { id: uid }), photo: localPhoto(uid) }); });
+    return () => { cancelled = true; };
+  }, [uid]);
+
+  const loading = session === undefined || (uid !== null && profile?.id !== uid);
+
+  const user = useMemo(() => {
+    if (!session || loading) return null;
+    const email = session.user.email;
+    const fallback = email.split("@")[0];
+    return {
+      id: session.user.id,
+      email,
+      username: profile.username ?? fallback,
+      name: profile.name ?? fallback,
+      cargo: profile.cargo ?? "Funcionario",
+      phone: profile.phone ?? "",
+      photo: profile.photo ?? null,
+    };
+  }, [session, profile, loading]);
+
+
+  const signIn = async ({ email, password }) => {
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (error) throw friendly(error);
   };
 
   const register = async ({ email, username, password }) => {
-    if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) throw new Error("Ese correo ya está registrado.");
-    if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) throw new Error("Ese nombre de usuario ya existe.");
-    const created = { id: crypto.randomUUID(), email, username, password, name: username, cargo: "Funcionario" };
-    setUsers((list) => [...list, created]);
-    setUserId(created.id);
+    const uname = username.trim();
+    const { data: free, error: checkError } = await supabase.rpc("username_available", { p_username: uname });
+    if (checkError) throw new Error("No se pudo verificar el nombre de usuario. Inténtalo de nuevo.");
+    if (!free) throw new Error("Ese nombre de usuario ya existe.");
+    const { error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: { data: { username: uname }, emailRedirectTo: `${window.location.origin}/auth/login` },
+    });
+    if (error) throw friendly(error);
+    // Si el correo ya existía, Supabase no avisa a propósito (evita revelar quién tiene cuenta).
   };
 
-  const signOut = () => setUserId(null);
-  // Autoedición: solo nombre, teléfono y foto. El cargo NO se puede cambiar desde aquí.
-const updateProfile = ({ name, phone, photo }) =>
-  setUsers((list) => list.map((u) => (u.id === userId ? {
-    ...u,
-    name: name ?? u.name,
-    phone: phone ?? u.phone,
-    photo: photo === undefined ? u.photo : photo,
-  } : u)));
+  const resendConfirmation = async (email) => {
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/auth/login` },
+    });
+    if (error) throw friendly(error);
+  };
 
-// Edición de otra persona: la usa DataContext.setMemberCargo, que exige ser jefatura.
-const updateUser = (id, patch) => setUsers((list) => list.map((u) => (u.id === id ? { ...u, ...patch } : u)));
+  const signOut = () => supabase.auth.signOut();
+
+  // Autoedición: nombre y teléfono van a la base de datos. El cargo NO se puede cambiar desde aquí.
+  const updateProfile = async ({ name, phone, photo }) => {
+    const patch = {};
+    if (name !== undefined) patch.name = name;
+    if (phone !== undefined) patch.phone = phone || null;
+    if (Object.keys(patch).length) {
+      const { error } = await supabase.from("profiles").update(patch).eq("id", uid);
+      if (error) throw new Error("No se pudo guardar el perfil. Inténtalo de nuevo.");
+      setProfile((p) => ({ ...p, ...patch }));
+    }
+    if (photo !== undefined) {
+      try { photo ? localStorage.setItem(photoKey(uid), photo) : localStorage.removeItem(photoKey(uid)); } catch { /* cuota llena */ }
+      setProfile((p) => ({ ...p, photo: photo ?? null }));
+    }
+  };
+
 
   return (
-    <AuthContext.Provider value={{ user, users, signIn, register, signOut, updateProfile, updateUser }}>
+    <AuthContext.Provider value={{ user, loading, signIn, register, resendConfirmation, signOut, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );

@@ -15,9 +15,9 @@ function MemberRow({ member }) {
   const [msg, setMsg] = useState("");
   const dirty = cargo.trim() !== (member.cargo ?? "");
 
-  const save = () => {
-    try { setMemberCargo(member.id, cargo); setMsg("Guardado"); } catch (err) { setMsg(err.message); }
-  };
+const save = async () => {
+  try { await setMemberCargo(member.id, cargo); setMsg("Guardado"); } catch (err) { setMsg(err.message); }
+};
 
   return (
     <li className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
@@ -46,6 +46,7 @@ export default function Profile() {
   const { user, updateProfile } = useAuth();
   const { myRole, unitMembers, unit } = useData();
   const isChief = myRole === "jefatura";
+  const me = unitMembers.find((m) => m.id === user.id);
   const fileRef = useRef(null);
   const [form, setForm] = useState({ name: user.name, phone: user.phone ?? "", photo: user.photo ?? null });
   const [error, setError] = useState("");
@@ -62,14 +63,16 @@ export default function Profile() {
     } catch (err) { setError(err.message); }
   };
 
-  const submit = (e) => {
-    e.preventDefault();
-    const phone = form.phone.trim();
-    if (phone && !PHONE_OK.test(phone)) return setError("Teléfono no válido. Ejemplo: +56 9 1234 5678");
-    updateProfile({ name: form.name.trim(), phone, photo: form.photo });
+  const submit = async (e) => {
+  e.preventDefault();
+  const phone = form.phone.trim();
+  if (phone && !PHONE_OK.test(phone)) return setError("Teléfono no válido. Ejemplo: +56 9 1234 5678");
+  try {
+    await updateProfile({ name: form.name.trim(), phone, photo: form.photo });
     setError("");
     setSaved(true);
-  };
+  } catch (err) { setError(err.message); }
+};
 
   return (
     <>
@@ -92,7 +95,7 @@ export default function Profile() {
             <input type="tel" className={inputCls} value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="+56 9 1234 5678" />
           </Field>
           <Field label="Cargo">
-            <input className={`${inputCls} cursor-not-allowed opacity-70`} value={user.cargo ?? ""} disabled readOnly />
+            <input className={`${inputCls} cursor-not-allowed opacity-70`} value={me?.cargo ?? user.cargo ?? ""} disabled readOnly />
             <span className="mt-1 block text-xs text-muted">
               {isChief ? "Puedes editar los cargos en la lista del equipo, más abajo." : "Solo la jefatura puede modificar el cargo."}
             </span>

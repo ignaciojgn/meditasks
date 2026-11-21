@@ -2,8 +2,9 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 
 export default function AuthLayout() {
-  const { user } = useAuth();
-  if (user) return <Navigate to="/units" replace />;
+  const { user, loading } = useAuth();
+if (loading) return <p className="p-8 text-center text-sm text-muted">Cargando…</p>;
+if (user) return <Navigate to="/units" replace />;
   return (
     <main className="auth-bg grid min-h-screen place-items-center px-4 py-10">
       <div className="w-full max-w-sm">

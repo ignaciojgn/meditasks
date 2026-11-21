@@ -18,12 +18,12 @@ function CommentCard({ c, onDelete }) {
   const [reply, setReply] = useState("");
   const [error, setError] = useState("");
 
-  const run = (fn) => { try { fn(); setError(""); } catch (err) { setError(err.message); } };
-  const sendReply = (e) => {
-    e.preventDefault();
-    if (!reply.trim()) return;
-    run(() => { replyComment(c.id, reply.trim()); setReply(""); });
-  };
+const run = async (fn) => { try { await fn(); setError(""); } catch (err) { setError(err.message); } };
+const sendReply = (e) => {
+  e.preventDefault();
+  if (!reply.trim()) return;
+  run(async () => { await replyComment(c.id, reply.trim()); setReply(""); });
+};
 
   return (
     <article className={`rounded-xl border-l-4 bg-card p-4 shadow-sm ring-1 ring-slate-200/70 ${resolved ? "border-l-emerald-500" : "border-l-amber-500"}`}>
@@ -87,17 +87,19 @@ export default function Comments() {
   const [filter, setFilter] = useState("all");
   const [sent, setSent] = useState(false);
   const [toDelete, setToDelete] = useState(null);
+  const [formError, setFormError] = useState("");
 
   const list = comments.filter((c) => filter === "all" || c.status === filter);
   const openCount = comments.filter((c) => c.status === "open").length;
 
-  const submit = (e) => {
-    e.preventDefault();
-    if (!text.trim()) return;
-    createComment({ room, text: text.trim() });
-    setText("");
-    setSent(true);
-  };
+const submit = async (e) => {
+  e.preventDefault();
+  if (!text.trim()) return;
+  try {
+    await createComment({ room, text: text.trim() });
+    setText(""); setFormError(""); setSent(true);
+  } catch (err) { setFormError(err.message); }
+};
 
   return (
     <>
@@ -121,6 +123,7 @@ export default function Comments() {
           <Field label="Comentario">
             <textarea rows={3} className={inputCls} value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="La sala 4C requiere limpieza." required />
           </Field>
+          <ErrorText>{formError}</ErrorText>
           <div className="flex justify-end"><button className={btnPrimary}>Enviar a jefatura</button></div>
         </form>
       </Card>

@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ImagePlus } from "lucide-react";
+import EvidenceImage from "../../components/EvidenceImage.jsx";
 import { Card, ErrorText, Modal, PageHeader, btnPrimary, btnSoft } from "../../components/ui.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
 import { useNow } from "../../lib/deadline.js";
 import { dueLabel, formatDateTime } from "../../lib/format.js";
-import { fileToDataUrl } from "../../lib/image.js";
 import { LightBadge } from "./PostStatus.jsx";
 
 function Row({ label, children }) {
@@ -21,10 +21,11 @@ function Row({ label, children }) {
 export default function PostDetail() {
   const { id } = useParams();
   const { user } = useAuth();
-  const { posts, userName, myRole, canManage, updatePost, takePost, releasePost, completePost } = useData();
+  const { posts, userName, myRole, canManage, takePost, releasePost, completePost, attachPhoto } = useData();
   const now = useNow();
   const fileRef = useRef(null);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const post = posts.find((p) => p.id === id);
   if (!post) return <Navigate to="/posts" replace />;
@@ -34,12 +35,15 @@ export default function PostDetail() {
   const isAssignee = post.assigneeId === user.id;
   const canWork = taken && (isAssignee || myRole === "jefatura"); // foto y completar
 
-  const run = (fn) => { try { fn(); setError(""); } catch (err) { setError(err.message); } };
+  const run = async (fn) => {
+    setBusy(true);
+    try { await fn(); setError(""); } catch (err) { setError(err.message); } finally { setBusy(false); }
+  };
   const pickPhoto = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    try { updatePost(post.id, { photo: await fileToDataUrl(file) }); setError(""); } catch (err) { setError(err.message); }
+    await run(() => attachPhoto(post.id, file));
   };
 
   return (
@@ -60,8 +64,8 @@ export default function PostDetail() {
         </dl>
 
         <div className="mt-5">
-          {post.photo
-            ? <img src={post.photo} alt="Evidencia" className="max-h-72 rounded-md object-cover" />
+          {post.photoPath
+            ? <EvidenceImage path={post.photoPath} />
             : <p className="rounded-md bg-surface px-3 py-6 text-center text-sm text-muted">{taken ? "Aún sin foto de evidencia" : "Sin foto adjunta"}</p>}
         </div>
         <div className="mt-3"><ErrorText>{error}</ErrorText></div>
@@ -70,17 +74,17 @@ export default function PostDetail() {
           {canWork && (
             <>
               <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickPhoto} />
-              <button className={btnSoft} onClick={() => fileRef.current.click()}><ImagePlus className="size-4" />{post.photo ? "Cambiar foto" : "Adjuntar foto"}</button>
+              <button disabled={busy} className={btnSoft} onClick={() => fileRef.current.click()}><ImagePlus className="size-4" />{post.photoPath ? "Cambiar foto" : "Adjuntar foto"}</button>
             </>
           )}
-          {taken && isAssignee && <button className={btnSoft} onClick={() => run(() => releasePost(post.id))}>Soltar post</button>}
+          {taken && isAssignee && <button disabled={busy} className={btnSoft} onClick={() => run(() => releasePost(post.id))}>Soltar post</button>}
           {!completed && canManage(post) && <Link to={`/posts/${post.id}/edit`} className={btnSoft}>Editar post</Link>}
         </div>
 
         <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
           <Link to={completed ? "/posts/history" : "/posts"} className="text-sm font-semibold text-brand hover:underline">← Volver</Link>
-          {post.status === "pending" && <button className={btnPrimary} onClick={() => run(() => takePost(post.id))}>Tomar post</button>}
-          {canWork && <button className={btnPrimary} onClick={() => run(() => { completePost(post.id); setDone(true); })}>Completar post →</button>}
+          {post.status === "pending" && <button disabled={busy} className={btnPrimary} onClick={() => run(() => takePost(post.id))}>Tomar post</button>}
+          {canWork && <button disabled={busy} className={btnPrimary} onClick={() => run(async () => { await completePost(post.id); setDone(true); })}>Completar post →</button>}
         </div>
       </Card>
       <Modal open={done} onClose={() => setDone(false)} title="Post completado" actions={<button className={btnPrimary} onClick={() => setDone(false)}>OK</button>}>
