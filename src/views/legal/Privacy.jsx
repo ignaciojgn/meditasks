@@ -24,8 +24,7 @@ export default function Privacy() {
         <Section title="1. Qué es Meditasks y quién lo administra">
           <p>
             Meditasks es una aplicación para coordinar tareas y comunicar novedades dentro de una unidad hospitalaria.
-            Es una versión de prueba (piloto) administrada por <b>{RESPONSABLE}</b>.
-            Para cualquier consulta sobre tus datos, escribe a <b>{CONTACTO}</b>.
+            Es una versión de prueba (piloto).
           </p>
         </Section>
 
@@ -64,14 +63,13 @@ export default function Privacy() {
         <Section title="6. Dónde se guardan y por cuánto tiempo">
           <p>
             Los datos se almacenan en servicios de nube de terceros (base de datos y autenticación: Supabase; alojamiento de la app: Vercel),
-            que pueden estar ubicados fuera de Chile. Los conservamos mientras dure el piloto. Al terminar, serán eliminados o anonimizados,
-            salvo que {RESPONSABLE} y la unidad acuerden otra cosa.
+            que pueden estar ubicados fuera de Chile. Los conservamos mientras dure el piloto. Al terminar, serán eliminados o anonimizados.
           </p>
         </Section>
 
         <Section title="7. Tus derechos">
           <p>
-            Puedes pedir acceso a tus datos, corregirlos o solicitar que eliminemos tu cuenta escribiendo a {CONTACTO}.
+            Puedes pedir acceso a tus datos, corregirlos o solicitar que eliminemos tu cuenta escribiendo a meditasks.app@gmail.com.
             Tu nombre, teléfono y foto los puedes cambiar en cualquier momento desde tu perfil.
           </p>
         </Section>
