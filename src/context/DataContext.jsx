@@ -113,7 +113,7 @@ function DataStore({ user, children }) {
   const unitId = myMemberships.some((m) => m.unitId === sel) ? sel : null;
   const unit = units.find((u) => u.id === unitId) ?? null;
   const myRole = myMemberships.find((m) => m.unitId === unitId)?.role ?? null;
-  const prefs = { enabled: prefsRow?.notifications_enabled ?? true, frequency: prefsRow?.digest_frequency ?? "Diario" };
+  const prefs = { enabled: prefsRow?.notifications_enabled ?? true };
 
   // El nombre, teléfono y foto propios vienen de AuthContext (se editan ahí); el cargo, de la base de datos.
   const withMe = useCallback((p) => (p.id === uid ? { ...p, name: user.name, phone: user.phone, photoPath: user.photoPath } : p), [uid, user]);
@@ -230,13 +230,13 @@ function DataStore({ user, children }) {
     setNotifications((l) => l.map((n) => ({ ...n, read: true })));
     await supabase.from("notifications").update({ read: true }).eq("recipient_id", uid).eq("read", false);
   };
-  const savePrefs = async ({ enabled, frequency }) => {
-    await mutate(
-      supabase.from("user_preferences").update({ notifications_enabled: enabled, digest_frequency: frequency }).eq("user_id", uid).select("user_id"),
-      "No se pudieron guardar las preferencias.",
-    );
-    setPrefsRow({ notifications_enabled: enabled, digest_frequency: frequency });
-  };
+  const savePrefs = async ({ enabled }) => {
+  await mutate(
+    supabase.from("user_preferences").update({ notifications_enabled: enabled }).eq("user_id", uid).select("user_id"),
+    "No se pudieron guardar las preferencias.",
+  );
+  setPrefsRow((r) => ({ ...r, notifications_enabled: enabled }));
+};
 
   const value = {
     ready, loadError, reload,

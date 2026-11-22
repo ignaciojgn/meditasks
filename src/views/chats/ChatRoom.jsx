@@ -54,7 +54,7 @@ const submit = async (e) => {
         })}
         <div ref={endRef} />
       </div>
-
+<p className="border-t border-slate-100 bg-amber-100 px-4 py-1.5 text-center text-[11px] text-amber-800">No escribas datos que identifiquen a pacientes.</p>
       <form onSubmit={submit} className="flex gap-2 border-t border-slate-100 p-3">
         <input className={inputCls} value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribe un mensaje…" maxLength={1000} />
         <button className={btnPrimary}>Enviar</button>

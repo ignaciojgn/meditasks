@@ -50,6 +50,7 @@ export default function PostForm() {
           <p className="rounded-md bg-surface px-3 py-2 text-xs text-muted">
             Otro integrante tomará este post cuando pueda hacerlo. Si el plazo se acerca o vence, recibirás un aviso.
           </p>
+          <p className="rounded-md bg-amber-100 px-3 py-2 text-xs text-amber-800">No escribas nombres ni datos que identifiquen a pacientes.</p>
           <ErrorText>{error}</ErrorText>
           <div className="flex items-center justify-between pt-2">
             <Link to="/posts" className="text-sm font-semibold text-brand hover:underline">← Cancelar</Link>

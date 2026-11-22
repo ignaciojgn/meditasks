@@ -140,6 +140,7 @@ const submit = async (e) => {
           <Field label="Comentario">
             <textarea rows={3} className={inputCls} value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="La sala 4C requiere limpieza." required />
           </Field>
+          <p className="rounded-md bg-amber-100 px-3 py-2 text-xs text-amber-800">No escribas nombres ni datos que identifiquen a pacientes.</p>
           <ErrorText>{formError}</ErrorText>
           <div className="flex justify-end"><button className={btnPrimary}>Enviar a jefatura</button></div>
         </form>

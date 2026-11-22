@@ -9,6 +9,7 @@ const USERNAME_OK = /^[A-Za-z0-9._-]{3,30}$/;
 export default function Register() {
   const { register } = useAuth();
   const [form, setForm] = useState({ email: "", username: "", password: "", confirm: "" });
+  const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState("");
@@ -19,6 +20,7 @@ export default function Register() {
     if (!USERNAME_OK.test(form.username.trim())) return setError("El nombre de usuario debe tener de 3 a 30 caracteres: letras, números, punto, guion o guion bajo.");
     if (form.password.length < 8) return setError("La contraseña debe tener al menos 8 caracteres.");
     if (form.password !== form.confirm) return setError("Las contraseñas no coinciden.");
+    if (!accepted) return setError("Debes aceptar el aviso de privacidad para registrarte.");
     setBusy(true); setError("");
     try { await register(form); setSentTo(form.email.trim()); }
     catch (err) { setError(err.message); }
@@ -49,6 +51,13 @@ export default function Register() {
         <Field label="Nombre de usuario"><input className={inputCls} value={form.username} onChange={set("username")} autoComplete="username" maxLength={30} required /></Field>
         <Field label="Contraseña"><input type="password" className={inputCls} value={form.password} onChange={set("password")} autoComplete="new-password" required /></Field>
         <Field label="Confirmar contraseña"><input type="password" className={inputCls} value={form.confirm} onChange={set("confirm")} autoComplete="new-password" required /></Field>
+        <label className="flex items-start gap-2 text-xs text-muted">
+          <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-brand" />
+          <span>
+            He leído y acepto el{" "}
+            <Link to="/privacidad" target="_blank" rel="noopener" className="font-semibold text-brand hover:underline">aviso de privacidad</Link>.
+          </span>
+        </label>
         <ErrorText>{error}</ErrorText>
         <button disabled={busy} className={`${btnPrimary} w-full`}>{busy ? "Creando cuenta…" : "Registrarse"}</button>
       </form>

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase.js";
 import { fileToJpegBlob } from "../lib/image.js";
+import { PRIVACY_VERSION } from "../lib/privacy.js";
 
 const AuthContext = createContext(null);
 
@@ -70,7 +71,7 @@ export function AuthProvider({ children }) {
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { username: uname }, emailRedirectTo: `${window.location.origin}/auth/login` },
+            options: { data: { username: uname, privacy_version: PRIVACY_VERSION }, emailRedirectTo: `${window.location.origin}/auth/login` },
     });
     if (error) {
       if (/database error saving new user/i.test(error.message)) {
