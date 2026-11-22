@@ -6,7 +6,6 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
 import { timeAgo } from "../../lib/format.js";
 
-const ROOMS = ["Sala 1B", "Sala 2A", "Sala 3B", "Sala 4C", "Maquinaria", "Bodega", "Otro"];
 const FILTERS = [["all", "Todos"], ["open", "Abiertos"], ["resolved", "Resueltos"]];
 
 function CommentCard({ c, onDelete }) {
@@ -82,7 +81,7 @@ const sendReply = (e) => {
 export default function Comments() {
   const { comments, createComment, deleteComment, myRole, unit } = useData();
   const isChief = myRole === "jefatura";
-  const [room, setRoom] = useState(ROOMS[0]);
+  const [room, setRoom] = useState("");
   const [text, setText] = useState("");
   const [filter, setFilter] = useState("all");
   const [sent, setSent] = useState(false);
@@ -92,12 +91,21 @@ export default function Comments() {
   const list = comments.filter((c) => filter === "all" || c.status === filter);
   const openCount = comments.filter((c) => c.status === "open").length;
 
+  const suggestions = [];
+const seen = new Set();
+for (const c of comments) {
+  const key = c.room.toLowerCase();
+  if (!seen.has(key)) { seen.add(key); suggestions.push(c.room); }
+}
+
 const submit = async (e) => {
   e.preventDefault();
+  const roomName = room.trim();
+  if (!roomName) return setFormError("Escribe la sala o el equipo.");
   if (!text.trim()) return;
   try {
-    await createComment({ room, text: text.trim() });
-    setText(""); setFormError(""); setSent(true);
+    await createComment({ room: roomName, text: text.trim() });
+    setText(""); setRoom(""); setFormError(""); setSent(true);
   } catch (err) { setFormError(err.message); }
 };
 
@@ -113,13 +121,22 @@ const submit = async (e) => {
       <Card className="mb-6">
         <h3 className="font-bold text-navy">Nuevo comentario <span className="text-sm font-normal text-muted">· dirigido a jefatura</span></h3>
         <form onSubmit={submit} className="mt-3 space-y-3">
-          <div className="sm:w-56">
-            <Field label="Sala o equipo">
-              <select className={inputCls} value={room} onChange={(e) => setRoom(e.target.value)}>
-                {ROOMS.map((r) => <option key={r}>{r}</option>)}
-              </select>
-            </Field>
-          </div>
+          <div className="sm:w-72">
+  <Field label="Sala o equipo">
+    <input
+      className={inputCls}
+      list="rooms-list"
+      value={room}
+      onChange={(e) => setRoom(e.target.value)}
+      maxLength={60}
+      placeholder="Ej.: Sala 4C, Ventilador mecánico…"
+      required
+    />
+  </Field>
+  <datalist id="rooms-list">
+    {suggestions.map((r) => <option key={r} value={r} />)}
+  </datalist>
+</div>
           <Field label="Comentario">
             <textarea rows={3} className={inputCls} value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="La sala 4C requiere limpieza." required />
           </Field>
