@@ -1,7 +1,6 @@
-export default function Logo({ className = "text-4xl" }) {
-  return (
-    <span className={`font-extrabold tracking-tight text-navy ${className}`}>
-      <span className="text-cyan">M</span>editasks
-    </span>
-  );
+import logo from "../assets/logo.png";
+
+// El ancho por defecto es 15 rem; la altura se ajusta sola según la proporción del logo.
+export default function Logo({ className = "" }) {
+  return <img src={logo} alt="Meditasks" className={`h-auto w-60 max-w-full ${className}`} />;
 }

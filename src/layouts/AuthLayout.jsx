@@ -10,7 +10,7 @@ export default function AuthLayout() {
   return (
     <main className="auth-bg grid min-h-screen place-items-center px-4 py-10">
       <div className="w-full max-w-sm">
-        <div className="rounded-3xl bg-card p-7 shadow-2xl sm:p-8"><Outlet /></div>
+        <div className="force-light rounded-3xl bg-card p-7 shadow-2xl sm:p-8"><Outlet /></div>
         <p className="mt-4 text-center text-xs text-white/80">Meditasks · Coordinación y comunicación hospitalaria</p>
       </div>
     </main>

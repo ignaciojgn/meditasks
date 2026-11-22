@@ -48,3 +48,27 @@ button { cursor: pointer; }
   --color-red-100: #4a1a1d;
   --color-red-700: #fca5a5;
 }
+
+/* Tarjeta de acceso siempre clara, aunque la app esté en modo oscuro (el logo está pensado para fondo claro) */
+.force-light {
+  color-scheme: light;
+  --color-card: #ffffff;
+  --color-surface: #f1f5fa;
+  --color-ink: #1b2b41;
+  --color-navy: #0c2a4d;
+  --color-muted: #6b7f99;
+  --color-brand-soft: #e8f3fb;
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-sky-100: #e0f2fe;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-amber-100: #fef3c7;
+  --color-amber-800: #92400e;
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-700: #b91c1c;
+}
