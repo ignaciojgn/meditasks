@@ -253,7 +253,7 @@ const resetDemoTime = async () => {
     ready, loadError, reload,
     units, unit, unitId, myRole, myMemberships, unitMembers, userName,
     selectUnit, joinUnit, setMemberCargo,
-    pposts, canManage, createPost, updatePost, deletePost, takePost, releasePost, completePost, attachPhoto, evidenceUrl, advanceDemoTime, resetDemoTime,
+    posts, canManage, createPost, updatePost, deletePost, takePost, releasePost, completePost, attachPhoto, evidenceUrl, advanceDemoTime, resetDemoTime,
     messages, sendMessage,
     notifications: myNotifications, markAllRead, prefs, savePrefs,
   };
