@@ -10,7 +10,7 @@ import usePersistentState from "../lib/usePersistentState.js";
 // Móvil: cajón que se desliza; allí siempre se muestra completo.
 export default function SideMenu({ open, onClose }) {
   const { user, signOut } = useAuth();
-  const { unitId } = useData();
+  const { unitId, myRole } = useData();
   const [collapsed, setCollapsed] = usePersistentState("mt-sidebar-collapsed", false);
   const hideText = collapsed ? "lg:hidden" : ""; // oculta textos solo en escritorio plegado
 
@@ -39,7 +39,7 @@ export default function SideMenu({ open, onClose }) {
         </div>
 
        <nav className="mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
-          {menuItems.map(({ name, href, icon: Icon, needsUnit }) => {
+                    {menuItems.filter((item) => !item.chiefOnly || myRole === "jefatura").map(({ name, href, icon: Icon, needsUnit }) => {
             const disabled = needsUnit && !unitId;
             return (
               <NavLink

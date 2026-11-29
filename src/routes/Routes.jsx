@@ -20,6 +20,7 @@ const Comments = lazy(() => import("../views/comments/Comments.jsx"));
 const ForgotPassword = lazy(() => import("../views/auth/ForgotPassword.jsx"));
 const ResetPassword = lazy(() => import("../views/auth/ResetPassword.jsx"));
 const Privacy = lazy(() => import("../views/legal/Privacy.jsx"));
+const UnitSettings = lazy(() => import("../views/unit/UnitSettings.jsx"));
 
 const w = (el) => <Suspense fallback={<p className="p-8 text-center text-sm text-muted">Cargando…</p>}>{el}</Suspense>;
 
@@ -51,6 +52,7 @@ const routes = [
       { path: "posts/history", element: w(<PostHistory />) },
       { path: "posts/:id", element: w(<PostDetail />) },
       { path: "posts/:id/edit", element: w(<PostForm />) },
+      { path: "unit-settings", element: w(<UnitSettings />) },
     ],
   },
   { path: "/privacidad", element: w(<Privacy />) },

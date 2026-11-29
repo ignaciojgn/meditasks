@@ -6,7 +6,7 @@ import { btnPrimary } from "../components/ui.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useData } from "../context/DataContext.jsx";
 
-const NEEDS_UNIT = ["/posts", "/comments", "/chats"];
+const NEEDS_UNIT = ["/posts", "/comments", "/chats", "/unit-settings"];
 
 export default function MainLayout() {
   const { user, loading } = useAuth();

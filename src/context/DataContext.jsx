@@ -157,6 +157,23 @@ function DataStore({ user, children }) {
     await loadBase().catch(() => {});
   };
 
+    const updateUnitName = async (name) => {
+    const { error } = await supabase.rpc("update_unit_name", { p_unit: unitId, p_name: name });
+    if (error) throw dbError(error);
+    await loadBase().catch(() => {});
+  };
+  const getUnitCode = useCallback(async () => {
+    const { data, error } = await supabase.from("units").select("code").eq("id", unitId).maybeSingle();
+    if (error || !data) throw new Error("No se pudo cargar el código de la unidad.");
+    return data.code;
+  }, [unitId]);
+  const updateUnitCode = async (code) => {
+    const { data, error } = await supabase.rpc("update_unit_code", { p_unit: unitId, p_code: code });
+    if (error) throw dbError(error);
+    if (!data?.ok) throw new Error(data?.error ?? "No se pudo completar la acción.");
+    return data.code;
+  };
+
   // ---------- Posts ----------
   const canManage = (post) => myRole === "jefatura" || post.authorId === uid;
   const createPost = async ({ title, objective, durationMinutes }) => {
@@ -260,7 +277,7 @@ const resetDemoTime = async () => {
   const value = {
     ready, loadError, reload,
     units, unit, unitId, myRole, myMemberships, unitMembers, userName,
-    selectUnit, joinUnit, setMemberCargo,
+        selectUnit, joinUnit, setMemberCargo, updateUnitName, getUnitCode, updateUnitCode,
     posts, canManage, createPost, updatePost, deletePost, takePost, releasePost, completePost, attachPhoto, evidenceUrl, advanceDemoTime, resetDemoTime,
     comments, createComment, replyComment, resolveComment, deleteComment,
         messages, sendMessage, markChatRead,
