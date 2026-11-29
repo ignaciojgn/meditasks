@@ -30,18 +30,21 @@ function MemberRow({ member }) {
           <p className="text-xs text-muted">{member.role === "jefatura" ? "Jefatura" : "Funcionario"}{member.phone && ` · ${member.phone}`}</p>
         </div>
       </div>
-      <div className="flex items-center gap-2">
-        <input
-          className={`${inputCls} sm:w-48 ${locked ? "cursor-not-allowed opacity-70" : ""}`}
-          value={cargo}
-          onChange={(e) => { setCargo(e.target.value); setMsg(""); }}
-          disabled={locked}
-          title={locked ? "No puedes cambiar el cargo de otra jefatura" : undefined}
-          aria-label={`Cargo de ${member.name}`}
-        />
-        <button type="button" disabled={!dirty || locked} onClick={save} className={`${btnSoft} !px-3`}>Guardar</button>
-      </div>
-      {locked && <p className="text-xs text-muted sm:w-24">Solo lectura</p>}
+      {locked ? (
+        <p className="text-sm text-muted sm:w-64" title="No puedes cambiar el cargo de otra jefatura">
+          {member.cargo || "—"} <span className="text-xs">· solo lectura</span>
+        </p>
+      ) : (
+        <div className="flex items-center gap-2">
+          <input
+            className={`${inputCls} sm:w-48`}
+            value={cargo}
+            onChange={(e) => { setCargo(e.target.value); setMsg(""); }}
+            aria-label={`Cargo de ${member.name}`}
+          />
+          <button type="button" disabled={!dirty} onClick={save} className={`${btnSoft} !px-3`}>Guardar</button>
+        </div>
+      )}
       {msg && <p className="text-xs text-muted sm:w-24">{msg}</p>}
     </li>
   );
