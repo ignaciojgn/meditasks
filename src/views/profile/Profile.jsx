@@ -9,10 +9,13 @@ const PHONE_OK = /^\+?[\d\s-]{8,16}$/;
 
 // Fila de la lista del equipo (solo la ve la jefatura).
 function MemberRow({ member }) {
+  const { user } = useAuth();
   const { setMemberCargo } = useData();
   const [cargo, setCargo] = useState(member.cargo ?? "");
   const [msg, setMsg] = useState("");
   const dirty = cargo.trim() !== (member.cargo ?? "");
+  // La jefatura no puede cambiar el cargo de otra jefatura (sí el suyo propio)
+  const locked = member.role === "jefatura" && member.id !== user.id;
 
   const save = async () => {
     try { await setMemberCargo(member.id, cargo); setMsg("Guardado"); } catch (err) { setMsg(err.message); }
@@ -29,13 +32,16 @@ function MemberRow({ member }) {
       </div>
       <div className="flex items-center gap-2">
         <input
-          className={`${inputCls} sm:w-48`}
+          className={`${inputCls} sm:w-48 ${locked ? "cursor-not-allowed opacity-70" : ""}`}
           value={cargo}
           onChange={(e) => { setCargo(e.target.value); setMsg(""); }}
+          disabled={locked}
+          title={locked ? "No puedes cambiar el cargo de otra jefatura" : undefined}
           aria-label={`Cargo de ${member.name}`}
         />
-        <button type="button" disabled={!dirty} onClick={save} className={`${btnSoft} !px-3`}>Guardar</button>
+        <button type="button" disabled={!dirty || locked} onClick={save} className={`${btnSoft} !px-3`}>Guardar</button>
       </div>
+      {locked && <p className="text-xs text-muted sm:w-24">Solo lectura</p>}
       {msg && <p className="text-xs text-muted sm:w-24">{msg}</p>}
     </li>
   );
