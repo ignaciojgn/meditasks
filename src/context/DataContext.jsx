@@ -36,8 +36,7 @@ const mapComment = (r) => ({
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
 });
 const mapMessage = (r) => ({ id: r.id, unitId: r.unit_id, fromId: r.from_id, toId: r.to_id, text: r.text, createdAt: r.created_at });
-const mapNotification = (r) => ({ id: r.id, toId: r.recipient_id, type: r.type, content: r.content, read: r.read, postId: r.post_id, createdAt: r.created_at });
-
+const mapNotification = (r) => ({ id: r.id, toId: r.recipient_id, type: r.type, content: r.content, read: r.read, postId: r.post_id, actorId: r.actor_id, createdAt: r.created_at });
 // Al cambiar de usuario el almacén se vuelve a crear (key), así nunca se mezclan datos de dos personas.
 export function DataProvider({ children }) {
   const { user } = useAuth();
@@ -117,10 +116,13 @@ function DataStore({ user, children }) {
 
   // El nombre, teléfono y foto propios vienen de AuthContext (se editan ahí); el cargo, de la base de datos.
   const withMe = useCallback((p) => (p.id === uid ? { ...p, name: user.name, phone: user.phone, photoPath: user.photoPath } : p), [uid, user]);
-  const userName = useCallback((id) => (profiles[id] ? withMe(profiles[id]) : undefined), [profiles, withMe]);
+  // La jefatura ve "Nombre (@usuario)" de cada persona; el resto ve solo el nombre.
+  const isChief = myRole === "jefatura";
+  const labelFor = useCallback((p) => (isChief && p.username ? { ...p, name: `${p.name} (@${p.username})` } : p), [isChief]);
+  const userName = useCallback((id) => (profiles[id] ? labelFor(withMe(profiles[id])) : undefined), [profiles, withMe, labelFor]);
   const unitMembers = useMemo(
-    () => memberships.filter((m) => m.unitId === unitId).map((m) => (profiles[m.userId] ? { ...withMe(profiles[m.userId]), role: m.role } : null)).filter(Boolean),
-    [memberships, profiles, unitId, withMe],
+    () => memberships.filter((m) => m.unitId === unitId).map((m) => (profiles[m.userId] ? { ...labelFor(withMe(profiles[m.userId])), role: m.role } : null)).filter(Boolean),
+    [memberships, profiles, unitId, withMe, labelFor],
   );
 
   // Refresco automático mientras la pestaña está visible
