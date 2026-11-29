@@ -249,16 +249,20 @@ const resetDemoTime = async () => {
   setPrefsRow((r) => ({ ...r, notifications_enabled: enabled }));
 };
 
-  const value = {
-    ready, loadError, reload,
-    units, unit, unitId, myRole, myMemberships, unitMembers, userName,
-    selectUnit, joinUnit, setMemberCargo,
-    posts, canManage, createPost, updatePost, deletePost, takePost, releasePost, completePost, attachPhoto, evidenceUrl, advanceDemoTime, resetDemoTime,
-    messages, sendMessage,
-    notifications: myNotifications, markAllRead, prefs, savePrefs,
-  };
-  return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
-}
+const value = {
+  ready, loadError, reload,
+  units, unit, unitId, myRole, myMemberships, unitMembers, userName,
+  selectUnit, joinUnit, setMemberCargo,
+
+  posts, canManage, createPost, updatePost, deletePost,
+  takePost, releasePost, completePost, attachPhoto,
+  evidenceUrl, advanceDemoTime, resetDemoTime,
+
+  comments, createComment, replyComment, resolveComment, deleteComment,
+
+  messages, sendMessage,
+  notifications: myNotifications, markAllRead, prefs, savePrefs,
+};
 
 export function useData() {
   const ctx = useContext(DataContext);
