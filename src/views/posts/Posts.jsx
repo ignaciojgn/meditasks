@@ -6,6 +6,7 @@ import { useData } from "../../context/DataContext.jsx";
 import { LIGHT_STYLE, postLight, useNow } from "../../lib/deadline.js";
 import { dueLabel, timeAgo } from "../../lib/format.js";
 import { LightBadge } from "./PostStatus.jsx";
+import DemoClock from "../../components/DemoClock.jsx";
 
 const PAGE_SIZE = 6;
 
@@ -57,6 +58,7 @@ export default function Posts() {
         subtitle="Actividades por realizar en tu unidad. Toma uno para hacerte responsable."
         actions={<><Link to="/posts/history" className={btnSoft}>Ver historial</Link><Link to="/posts/new" className={btnPrimary}><Plus className="size-4" /> Crear post</Link></>}
       />
+      <DemoClock onError={setError} />
 
       <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Significado de los colores">
         {["green", "yellow", "red"].map((k) => (

@@ -63,7 +63,7 @@ function DataStore({ user, children }) {
   // ---------- Carga ----------
   const loadBase = useCallback(async () => {
     const [u, m, p, pr] = await Promise.all([
-      supabase.from("units").select("id,name").order("id"),
+      supabase.from("units").select("id,name,demo").order("id"),
       supabase.from("memberships").select("user_id,unit_id,role"),
       supabase.from("profiles").select("id,username,name,cargo,phone,photo_path"),
       supabase.from("user_preferences").select("notifications_enabled,digest_frequency").maybeSingle(),
@@ -180,6 +180,17 @@ function DataStore({ user, children }) {
   const takePost = (id) => postAction("take_post", id);
   const releasePost = (id) => postAction("release_post", id);
   const completePost = (id) => postAction("complete_post", id);
+  
+  const advanceDemoTime = async (minutes) => {
+  const { error } = await supabase.rpc("demo_advance_time", { p_unit: unitId, p_minutes: minutes });
+  if (error) throw dbError(error);
+  await refresh();
+};
+const resetDemoTime = async () => {
+  const { error } = await supabase.rpc("demo_reset_time", { p_unit: unitId });
+  if (error) throw dbError(error);
+  await refresh();
+};
 
   // La foto va a Storage (ruta unidad/post/archivo) y luego se registra en el post mediante una función.
   const attachPhoto = async (postId, file) => {
@@ -242,8 +253,7 @@ function DataStore({ user, children }) {
     ready, loadError, reload,
     units, unit, unitId, myRole, myMemberships, unitMembers, userName,
     selectUnit, joinUnit, setMemberCargo,
-    posts, canManage, createPost, updatePost, deletePost, takePost, releasePost, completePost, attachPhoto, evidenceUrl,
-    comments, createComment, replyComment, resolveComment, deleteComment,
+    pposts, canManage, createPost, updatePost, deletePost, takePost, releasePost, completePost, attachPhoto, evidenceUrl, advanceDemoTime, resetDemoTime,
     messages, sendMessage,
     notifications: myNotifications, markAllRead, prefs, savePrefs,
   };
