@@ -30,10 +30,9 @@ const sendReply = (e) => {
         <div className="flex min-w-0 items-center gap-3">
           <Avatar user={author} />
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-navy">
-              {c.authorId === user.id ? "Tú" : author?.name} <span className="font-normal text-muted">{author?.cargo} · {timeAgo(c.createdAt)}</span>
-            </p>
-            <span className="mt-0.5 inline-block rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-bold text-navy">{c.room}</span>
+            <p className="truncate text-sm font-bold text-navy">{c.authorId === user.id ? "Tú" : author?.name}</p>
+            <p className="text-xs text-muted">{timeAgo(c.createdAt)}{author?.cargo && ` · ${author.cargo}`}</p>
+            <span className="mt-1 inline-block rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-bold text-navy">{c.room}</span>
           </div>
         </div>
         <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${resolved ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
