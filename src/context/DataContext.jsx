@@ -35,7 +35,7 @@ const mapComment = (r) => ({
     .map((x) => ({ id: x.id, authorId: x.author_id, text: x.text, createdAt: x.created_at }))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
 });
-const mapMessage = (r) => ({ id: r.id, unitId: r.unit_id, fromId: r.from_id, toId: r.to_id, text: r.text, createdAt: r.created_at });
+const mapMessage = (r) => ({ id: r.id, unitId: r.unit_id, fromId: r.from_id, toId: r.to_id, text: r.text, readAt: r.read_at, createdAt: r.created_at });
 const mapNotification = (r) => ({ id: r.id, toId: r.recipient_id, type: r.type, content: r.content, read: r.read, postId: r.post_id, actorId: r.actor_id, createdAt: r.created_at });
 // Al cambiar de usuario el almacén se vuelve a crear (key), así nunca se mezclan datos de dos personas.
 export function DataProvider({ children }) {
@@ -237,6 +237,12 @@ const resetDemoTime = async () => {
     await refresh();
   };
 
+    // Marca como leídos los mensajes de esa persona: primero en pantalla y luego en la base de datos.
+  const markChatRead = useCallback(async (otherId) => {
+    setMessages((l) => l.map((m) => (m.fromId === otherId && m.toId === uid && !m.readAt ? { ...m, readAt: new Date().toISOString() } : m)));
+    await supabase.rpc("mark_chat_read", { p_unit: unitId, p_other: otherId });
+  }, [uid, unitId]);
+
   // ---------- Notificaciones y preferencias ----------
   const myNotifications = notifications.filter((n) => prefs.enabled || n.type === "sistema");
   const markAllRead = async () => {
@@ -257,7 +263,7 @@ const resetDemoTime = async () => {
     selectUnit, joinUnit, setMemberCargo,
     posts, canManage, createPost, updatePost, deletePost, takePost, releasePost, completePost, attachPhoto, evidenceUrl, advanceDemoTime, resetDemoTime,
     comments, createComment, replyComment, resolveComment, deleteComment,
-    messages, sendMessage,
+        messages, sendMessage, markChatRead,
     notifications: myNotifications, markAllRead, prefs, savePrefs,
   };
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

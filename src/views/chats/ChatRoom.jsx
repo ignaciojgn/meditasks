@@ -11,7 +11,7 @@ import { formatDate, timeAgo } from "../../lib/format.js";
 export default function ChatRoom() {
   const { id } = useParams();
   const { user } = useAuth();
-  const { unitMembers, messages, sendMessage } = useData();
+    const { unitMembers, messages, sendMessage, markChatRead } = useData();
   const other = unitMembers.find((m) => m.id === id && m.id !== user.id);
   const [text, setText] = useState("");
   const endRef = useRef(null);
@@ -20,6 +20,10 @@ export default function ChatRoom() {
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [convo.length]);
+    const unread = convo.filter((m) => m.toId === user.id && !m.readAt).length;
+  useEffect(() => {
+    if (unread > 0 && document.visibilityState === "visible") markChatRead(id);
+  }, [unread, id, markChatRead]);
   if (!other) return <Navigate to="/chats" replace />;
 
 const submit = async (e) => {
