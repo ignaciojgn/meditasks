@@ -78,14 +78,15 @@ function DataStore({ user, children }) {
 
   const loadUnit = useCallback(async (uId) => {
     const empty = { data: [], error: null };
-    const [p, c, m, n] = await Promise.all([
-      uId ? supabase.from("posts").select("*").eq("unit_id", uId).order("created_at", { ascending: false }).limit(300) : empty,
+        const [p, pd, c, m, n] = await Promise.all([
+                  uId ? supabase.from("posts").select("*").eq("unit_id", uId).neq("status", "completed").order("created_at", { ascending: false }).limit(300) : empty,
+      uId ? supabase.from("posts").select("*").eq("unit_id", uId).eq("status", "completed").order("completed_at", { ascending: false }).limit(100) : empty,
       uId ? supabase.from("comments").select("*, comment_replies(*)").eq("unit_id", uId).order("created_at", { ascending: false }).limit(300) : empty,
       uId ? supabase.from("messages").select("*").eq("unit_id", uId).order("created_at", { ascending: false }).limit(500) : empty,
       supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(100),
     ]);
-    if (p.error || c.error || m.error || n.error) throw new Error("No se pudieron cargar los datos.");
-    setPosts(p.data.map(mapPost));
+        if (p.error || pd.error || c.error || m.error || n.error) throw new Error("No se pudieron cargar los datos.");
+        setPosts([...p.data, ...pd.data].map(mapPost));
     setComments(c.data.map(mapComment));
     setMessages(m.data.map(mapMessage));
     setNotifications(n.data.map(mapNotification));
