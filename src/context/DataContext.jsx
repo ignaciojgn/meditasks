@@ -82,7 +82,7 @@ function DataStore({ user, children }) {
       uId ? supabase.from("posts").select("*").eq("unit_id", uId).order("created_at", { ascending: false }).limit(300) : empty,
       uId ? supabase.from("comments").select("*, comment_replies(*)").eq("unit_id", uId).order("created_at", { ascending: false }).limit(300) : empty,
       uId ? supabase.from("messages").select("*").eq("unit_id", uId).order("created_at", { ascending: false }).limit(500) : empty,
-      supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(50),
+      supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(100),
     ]);
     if (p.error || c.error || m.error || n.error) throw new Error("No se pudieron cargar los datos.");
     setPosts(p.data.map(mapPost));
